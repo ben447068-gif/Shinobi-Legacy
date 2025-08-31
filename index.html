@@ -1,0 +1,46 @@
+import { useState } from "react"; import { Button } from "@/components/ui/button"; import { Card, CardContent } from "@/components/ui/card"; import Image from "next/image";
+
+export default function App() { const [mode, setMode] = useState("naruto"); const [scene, setScene] = useState(null);
+
+const scenes = { naruto: { title: "Naruto's Return", text: "After three years of training with Jiraiya, Naruto returns to Konoha stronger and more determined. Shadows of Akatsuki grow...", choices: [ { text: "Rush into battle", result: "You rush forward with shadow clones — a risky but bold move." }, { text: "Guard the village", result: "You stay to protect the villagers — a true Hokage in the making." } ] }, boruto: { title: "Boruto's Struggle", text: "As the son of the Hokage, Boruto hides doubts and trains hard. A new threat stirs in the shadows of the era.", choices: [ { text: "Prove your name", result: "You challenge expectations and seek power beyond your lineage." }, { text: "Protect your friends", result: "You prioritize bonds — strength grows from loyalty." } ] } };
+
+const play = () => setScene(scenes[mode]);
+
+return ( 
+
+{/* Logo */} 
+
+Shinobi Legacy: Bonds of Fire
+
+From Naruto's return to Boruto's destiny — a generational shinobi saga.
+
+Play Demo 
+
+{/* Scene */} <div className="flex flex-col justify-between"> <div> <label className="text-slate-200 text-sm">Switch generation:</label> <select value={mode} onChange={(e) => setMode(e.target.value)} className="w-full mt-1 p-2 bg-slate-800 text-white rounded-lg" > <option value="naruto">Naruto — Shippuden (return)</option> <option value="boruto">Boruto — Next Gen</option> </select> </div> <div className="mt-4 p-4 bg-slate-800/60 rounded-lg min-h-[150px]"> {scene ? ( <> <h2 className="text-lg font-semibold text-orange-400">{scene.title}</h2> <p className="text-slate-200 mt-2">{scene.text}</p> <div className="mt-4 flex gap-3"> {scene.choices.map((c, i) => ( <Button key={i} onClick={() => alert(c.result)} className="bg-slate-700 text-white" > {c.text} </Button> ))} </div> </> ) : ( <p className="text-slate-400">Click Play to start the story...</p> )} </div> </div> </CardContent> </Card> </div> 
+
+); }
+
+/* ========================== manifest.json (place in /public) ========================== */ { "name": "Shinobi Legacy: Bonds of Fire", "short_name": "ShinobiLegacy", "description": "Play through Naruto's return and Boruto's next-gen saga.", "start_url": "/", "display": "standalone", "background_color": "#0b1020", "theme_color": "#ff7a18", "icons": [ { "src": "/logo.png", "sizes": "512x512", "type": "image/png" } ] }
+
+/* ========================== sw.js (place in /public) ========================== */ const CACHE_NAME = "shinobi-legacy-v1"; const ASSETS = [ "/", "/index.html", "/manifest.json", "/logo.png" ];
+
+self.addEventListener("install", event => { event.waitUntil( caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS)) ); self.skipWaiting(); });
+
+self.addEventListener("activate", event => { event.waitUntil( caches.keys().then(keys => Promise.all( keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)) )) ); self.clients.claim(); });
+
+self.addEventListener("fetch", event => { event.respondWith( caches.match(event.request).then(resp => resp || fetch(event.request).then(fetchResp => { return caches.open(CACHE_NAME).then(cache => { cache.put(event.request, fetchResp.clone()); return fetchResp; }); })).catch(()=> caches.match("/index.html")) ); });
+
+/* ========================== Notes for Native App:
+
+Install Capacitor: npm install @capacitor/core @capacitor/cli
+
+Init: npx cap init shinobi-legacy com.example.shinobi
+
+Add platforms: npx cap add android / npx cap add ios
+
+Build Next.js: npm run build && npm run export
+
+Copy build to native: npx cap sync
+
+Open Android Studio/Xcode to build APK/IPA ========================== */
+
